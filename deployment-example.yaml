@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pipulse-deployment
+  namespace: default
+  labels:
+    app: pipulse
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pipulse
+  template:
+    metadata:
+      labels:
+        app: pipulse
+    spec:
+      hostNetwork: true
+      containers:
+        - name: pipulse
+          image: ghcr.io/your_username/pipulse:latest # or any other repository
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 7777
+              hostPort: 7777
+          securityContext:
+            privileged: true
