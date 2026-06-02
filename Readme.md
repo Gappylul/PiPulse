@@ -1,6 +1,6 @@
 # 🍰 PiPulse
 
-A lightweight daemon for monitoring and managing a Raspberry Pi remotely. Exposes a small HTTP API for reading hardware metrics and triggering system actions.
+A lightweight daemon and cli tool for monitoring and managing a Raspberry Pi remotely. Exposes a small HTTP API for reading hardware metrics and triggering system actions.
 
 ## Features
 
@@ -8,6 +8,36 @@ A lightweight daemon for monitoring and managing a Raspberry Pi remotely. Expose
 - Remote reboot via a POST request
 - Runs as a single static binary inside a minimal Alpine container
 - Designed to be deployed on-device with Kubernetes (e.g. k3s) or Docker
+
+## CLI
+PiPulse has a neat CLI with the same name for fetching the daemons output and formatting it.
+
+#### Build
+
+```bash
+go build -o pipulse ./cmd/cli
+```
+
+#### Usage
+
+Set the host first. This creates a file at `~/.pipulse.json`.
+
+```bash
+pipulse set host 127.0.0.1:7777
+Default host successfully set to: 127.0.0.1:7777
+```
+
+Use the status command
+
+```
+pipulse status  
+PiPulse Status Report
+--------------------------
+CPU Temp:     58.4°C
+Load Average: 0.19 0.23 0.20
+Memory:       39.0% (of 7.9 GB)
+Disk Usage:   75.5% used
+```
 
 ## API
 
@@ -36,14 +66,20 @@ Triggers an immediate system reboot. Returns `202 Accepted` before the reboot is
 
 ```
 .
-├── cmd/
-│   └── daemon/
-│       └── main.go          # HTTP server and route handlers
-├── internal/
-│   └── system/
-│       └── system.go        # Hardware metrics (temp, load, mem, disk)
+├── cmd
+│   ├── cli
+│   │   ├── config.go       # CLI config
+│   │   └── main.go         # CLI tool
+│   └── daemon
+│       └── main.go         # HTTP server and route handlers
+├── deployment-example.yaml
 ├── Dockerfile
-└── deployment-example.yaml  # Example manifest with comments
+├── go.mod
+├── internal
+│   └── system
+│       └── system.go       # Hardware metrics (temp, load, mem, disk)
+├── pipulse
+└── Readme.md               # Example manifest
 ```
 
 ## Deployment
@@ -94,5 +130,5 @@ All configuration is currently compiled in. The listen port defaults to `:7777` 
 
 ## Todo
 
--[ ] CLI tool for accessing the endoints easily
--[ ] More features 
+- [x] CLI tool for accessing the endoints easily
+- [ ] More features 
